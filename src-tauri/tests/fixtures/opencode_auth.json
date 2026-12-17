@@ -1,0 +1,5 @@
+{
+  "openrouter": { "type": "api", "key": "sk-or-v1-FAKE" },
+  "opencode-go": { "type": "api", "key": "oc-go-FAKE" },
+  "openai": { "type": "oauth", "refresh": "FAKE_R", "access": "FAKE_A", "expires": 1700000000000, "accountId": "acct-x" }
+}

@@ -1,3 +1,7 @@
+mod auth;
+mod fetch;
+mod oauth;
+mod secrets;
 mod tray;
 
 use tauri::WindowEvent;
@@ -32,7 +36,13 @@ pub fn run() {
                 }
             }
         })
-        .invoke_handler(tauri::generate_handler![])
+        .invoke_handler(tauri::generate_handler![
+            fetch::auth_fetch,
+            fetch::detect_sources,
+            secrets::secret_set,
+            secrets::secret_delete,
+            secrets::secret_has,
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

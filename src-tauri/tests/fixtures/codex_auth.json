@@ -1,0 +1,11 @@
+{
+  "auth_mode": "chatgpt",
+  "OPENAI_API_KEY": null,
+  "tokens": {
+    "id_token": "FAKE.ID.TOKEN",
+    "access_token": "FAKE_CODEX_ACCESS",
+    "refresh_token": "FAKE_CODEX_REFRESH",
+    "account_id": "acct-fake-123"
+  },
+  "last_refresh": "2026-12-17T00:00:00Z"
+}
