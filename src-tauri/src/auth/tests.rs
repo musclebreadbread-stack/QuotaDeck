@@ -102,3 +102,22 @@ fn subdomain_lookalikes_are_rejected() {
     let src = AuthSource::CodexCli;
     assert_eq!(check_url(&src, "https://chatgpt.com.evil.io/x").unwrap_err(), FetchError::HostNotAllowed);
 }
+
+#[test]
+fn google_token_response_yields_token_and_absolute_expiry() {
+    use super::gemini_refresh::parse_token_response;
+    let (tok, exp) = parse_token_response(r#"{"access_token":"ya29.NEW","expires_in":3599,"token_type":"Bearer"}"#, NOW).unwrap();
+    assert_eq!(tok, "ya29.NEW");
+    assert_eq!(exp, NOW + 3_599_000);
+    assert_eq!(parse_token_response(r#"{"error":"invalid_grant"}"#, NOW).unwrap_err(), FetchError::Expired);
+}
+
+#[test]
+fn refresh_cache_is_used_until_one_minute_before_expiry() {
+    use super::gemini_refresh::Cache;
+    let mut c = Cache::default();
+    assert!(c.get(NOW).is_none());
+    c.put("T".into(), NOW + 120_000);
+    assert_eq!(c.get(NOW).as_deref(), Some("T"));
+    assert!(c.get(NOW + 61_000).is_none());
+}

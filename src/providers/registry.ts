@@ -30,6 +30,8 @@ export interface ProviderDef {
   messages?: { noCredentials?: string; expired?: string };
   /** Requests to send; empty for manual providers. */
   request(account: AccountConfig): AuthFetchRequestTs[];
+  /** Requests that depend on earlier responses (e.g. a project id). Return [] to stop. */
+  followUp?(responses: AuthFetchResponseTs[], account: AccountConfig): AuthFetchRequestTs[];
   /** Called only when every response is 2xx. */
   parse(responses: AuthFetchResponseTs[], ctx: ParseCtx): Snapshot;
   /** Optional provider-specific mapping for non-2xx statuses. */
@@ -52,7 +54,29 @@ function base(def: ProviderDef, ctx: ParseCtx): Pick<Snapshot, "providerId" | "a
   return { providerId: def.id, accountId: ctx.account.id, fetchedAt: ctx.now.toISOString() };
 }
 
-/** Run one account through request -> authFetch -> parse, mapping every failure to a Snapshot. */
+function outcomeError(def: ProviderDef, ctx: ParseCtx, out: FetchOutcome): Snapshot | undefined {
+  if (!out.ok) {
+    const k = out.err.kind;
+    if (k === "NoCredentials" || k === "Expired") {
+      const message = k === "Expired"
+        ? def.messages?.expired ?? "error.expired"
+        : def.messages?.noCredentials ?? "error.no_credentials";
+      return { ...base(def, ctx), status: "auth_required", message };
+    }
+    if (k === "Network") return { ...base(def, ctx), status: "error", message: "error.network", transient: true };
+    return { ...base(def, ctx), status: "error", message: k === "Malformed" ? "error.credentials_malformed" : "error.host_not_allowed" };
+  }
+  const { status, body } = out.res;
+  if (status >= 200 && status < 300) return undefined;
+  const custom = def.httpError?.(status, body, ctx);
+  if (custom) return { ...base(def, ctx), status: "error", ...custom };
+  if (status === 401) return { ...base(def, ctx), status: "auth_required", message: "error.unauthorized" };
+  if (status === 429) return { ...base(def, ctx), status: "error", message: "error.rate_limited", transient: true };
+  if (status >= 500) return { ...base(def, ctx), status: "error", message: "error.server", transient: true };
+  return { ...base(def, ctx), status: "error", message: "error.http" };
+}
+
+/** Run one account through request -> authFetch -> (followUp) -> parse, mapping every failure to a Snapshot. */
 export async function fetchAccount(
   def: ProviderDef,
   account: AccountConfig,
@@ -60,35 +84,34 @@ export async function fetchAccount(
   now: () => Date = () => new Date(),
 ): Promise<Snapshot> {
   const ctx: ParseCtx = { now: now(), account };
-  const reqs = def.request(account).map((r) => ({ ...r, source: account.auth }));
   const responses: AuthFetchResponseTs[] = [];
-  for (const r of reqs) {
-    const out = await authFetch(r);
-    if (!out.ok) {
-      const k = out.err.kind;
-      if (k === "NoCredentials" || k === "Expired") {
-        const message = k === "Expired"
-          ? def.messages?.expired ?? "error.expired"
-          : def.messages?.noCredentials ?? "error.no_credentials";
-        return { ...base(def, ctx), status: "auth_required", message };
-      }
-      if (k === "Network") return { ...base(def, ctx), status: "error", message: "error.network", transient: true };
-      return { ...base(def, ctx), status: "error", message: k === "Malformed" ? "error.credentials_malformed" : "error.host_not_allowed" };
+  const unexpected = (): Snapshot => ({ ...base(def, ctx), status: "error", message: "error.unexpected_response" });
+
+  const runAll = async (reqs: AuthFetchRequestTs[]): Promise<Snapshot | undefined> => {
+    for (const r of reqs) {
+      const out = await authFetch({ ...r, source: account.auth });
+      const err = outcomeError(def, ctx, out);
+      if (err) return err;
+      if (out.ok) responses.push(out.res);
     }
-    const { status, body } = out.res;
-    if (status < 200 || status >= 300) {
-      const custom = def.httpError?.(status, body, ctx);
-      if (custom) return { ...base(def, ctx), status: "error", ...custom };
-      if (status === 401) return { ...base(def, ctx), status: "auth_required", message: "error.unauthorized" };
-      if (status === 429) return { ...base(def, ctx), status: "error", message: "error.rate_limited", transient: true };
-      if (status >= 500) return { ...base(def, ctx), status: "error", message: "error.server", transient: true };
-      return { ...base(def, ctx), status: "error", message: "error.http" };
+    return undefined;
+  };
+
+  const first = await runAll(def.request(account));
+  if (first) return first;
+  if (def.followUp) {
+    let more: AuthFetchRequestTs[];
+    try {
+      more = def.followUp(responses, account);
+    } catch {
+      return unexpected();
     }
-    responses.push(out.res);
+    const second = await runAll(more);
+    if (second) return second;
   }
   try {
     return def.parse(responses, ctx);
   } catch {
-    return { ...base(def, ctx), status: "error", message: "error.unexpected_response" };
+    return unexpected();
   }
 }

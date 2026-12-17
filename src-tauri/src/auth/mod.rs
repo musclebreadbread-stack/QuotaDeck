@@ -1,5 +1,6 @@
 pub mod allowlist;
 pub mod cli_files;
+pub mod gemini_refresh;
 #[cfg(test)]
 mod tests;
 

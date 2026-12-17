@@ -25,7 +25,13 @@ pub struct AuthFetchResponse {
 #[tauri::command]
 pub async fn auth_fetch(req: AuthFetchRequest) -> Result<AuthFetchResponse, FetchError> {
     check_url(&req.source, &req.url)?;
-    let auth = auth::resolve(&req.source, auth::now_ms())?;
+    let auth = match &req.source {
+        AuthSource::GeminiCli => auth::ResolvedAuth {
+            token: Some(auth::gemini_refresh::token(auth::now_ms()).await?),
+            ..Default::default()
+        },
+        other => auth::resolve(other, auth::now_ms())?,
+    };
     let headers = auth::resolve_headers(&req.headers, &auth)?;
     let client = reqwest::Client::builder()
         .timeout(Duration::from_secs(15))
