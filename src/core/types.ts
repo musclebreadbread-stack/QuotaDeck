@@ -8,6 +8,8 @@ export type LocalizedKey = string;
 export interface UsageWindow {
   id: string;
   label: LocalizedKey;
+  /** interpolated into the label, e.g. a model name */
+  labelArg?: string;
   usedPct: number;
   resetsAt?: string;
   windowSec?: number;

@@ -26,6 +26,8 @@ export interface ProviderDef {
   minIntervalSec: number;
   defaultAuth: AuthSourceTs;
   experimental?: boolean;
+  /** Provider-specific locale keys for missing / expired credentials. */
+  messages?: { noCredentials?: string; expired?: string };
   /** Requests to send; empty for manual providers. */
   request(account: AccountConfig): AuthFetchRequestTs[];
   /** Called only when every response is 2xx. */
@@ -65,7 +67,10 @@ export async function fetchAccount(
     if (!out.ok) {
       const k = out.err.kind;
       if (k === "NoCredentials" || k === "Expired") {
-        return { ...base(def, ctx), status: "auth_required", message: k === "Expired" ? "error.expired" : "error.no_credentials" };
+        const message = k === "Expired"
+          ? def.messages?.expired ?? "error.expired"
+          : def.messages?.noCredentials ?? "error.no_credentials";
+        return { ...base(def, ctx), status: "auth_required", message };
       }
       if (k === "Network") return { ...base(def, ctx), status: "error", message: "error.network", transient: true };
       return { ...base(def, ctx), status: "error", message: k === "Malformed" ? "error.credentials_malformed" : "error.host_not_allowed" };
