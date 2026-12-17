@@ -1,5 +1,6 @@
 mod auth;
 mod fetch;
+mod idle;
 mod oauth;
 mod secrets;
 mod tray;
@@ -42,6 +43,7 @@ pub fn run() {
             secrets::secret_set,
             secrets::secret_delete,
             secrets::secret_has,
+            idle::idle_seconds,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

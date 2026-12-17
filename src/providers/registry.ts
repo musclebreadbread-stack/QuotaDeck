@@ -1,0 +1,89 @@
+import type { Money, ProviderKind, Snapshot } from "../core/types";
+import type { AuthFetchRequestTs, AuthFetchResponseTs, AuthSourceTs, FetchOutcome } from "../core/bridge";
+
+export interface AccountConfig {
+  id: string;
+  providerId: string;
+  label?: string;
+  auth: AuthSourceTs;
+  /** auto: app session if present else CLI (Task 13) */
+  authMode?: "auto" | "cli" | "app";
+  enabled: boolean;
+  subscription?: { plan: string; price: Money; cycle: "monthly" | "yearly"; billingDay: number; startMonth?: number };
+  /** free-form provider settings (e.g. manual card url) */
+  extra?: Record<string, unknown>;
+}
+
+export interface ParseCtx {
+  now: Date;
+  account: AccountConfig;
+}
+
+export interface ProviderDef {
+  id: string;
+  kind: ProviderKind;
+  displayName: { ko: string; en: string };
+  minIntervalSec: number;
+  defaultAuth: AuthSourceTs;
+  experimental?: boolean;
+  /** Requests to send; empty for manual providers. */
+  request(account: AccountConfig): AuthFetchRequestTs[];
+  /** Called only when every response is 2xx. */
+  parse(responses: AuthFetchResponseTs[], ctx: ParseCtx): Snapshot;
+  /** Optional provider-specific mapping for non-2xx statuses. */
+  httpError?(status: number, body: string, ctx: ParseCtx): Partial<Snapshot> | undefined;
+}
+
+const providers = new Map<string, ProviderDef>();
+
+export function registerProvider(def: ProviderDef): void {
+  providers.set(def.id, def);
+}
+export function getProvider(id: string): ProviderDef | undefined {
+  return providers.get(id);
+}
+export function listProviders(): ProviderDef[] {
+  return [...providers.values()];
+}
+
+function base(def: ProviderDef, ctx: ParseCtx): Pick<Snapshot, "providerId" | "accountId" | "fetchedAt"> {
+  return { providerId: def.id, accountId: ctx.account.id, fetchedAt: ctx.now.toISOString() };
+}
+
+/** Run one account through request -> authFetch -> parse, mapping every failure to a Snapshot. */
+export async function fetchAccount(
+  def: ProviderDef,
+  account: AccountConfig,
+  authFetch: (r: AuthFetchRequestTs) => Promise<FetchOutcome>,
+  now: () => Date = () => new Date(),
+): Promise<Snapshot> {
+  const ctx: ParseCtx = { now: now(), account };
+  const reqs = def.request(account).map((r) => ({ ...r, source: account.auth }));
+  const responses: AuthFetchResponseTs[] = [];
+  for (const r of reqs) {
+    const out = await authFetch(r);
+    if (!out.ok) {
+      const k = out.err.kind;
+      if (k === "NoCredentials" || k === "Expired") {
+        return { ...base(def, ctx), status: "auth_required", message: k === "Expired" ? "error.expired" : "error.no_credentials" };
+      }
+      if (k === "Network") return { ...base(def, ctx), status: "error", message: "error.network", transient: true };
+      return { ...base(def, ctx), status: "error", message: k === "Malformed" ? "error.credentials_malformed" : "error.host_not_allowed" };
+    }
+    const { status, body } = out.res;
+    if (status < 200 || status >= 300) {
+      const custom = def.httpError?.(status, body, ctx);
+      if (custom) return { ...base(def, ctx), status: "error", ...custom };
+      if (status === 401) return { ...base(def, ctx), status: "auth_required", message: "error.unauthorized" };
+      if (status === 429) return { ...base(def, ctx), status: "error", message: "error.rate_limited", transient: true };
+      if (status >= 500) return { ...base(def, ctx), status: "error", message: "error.server", transient: true };
+      return { ...base(def, ctx), status: "error", message: "error.http" };
+    }
+    responses.push(out.res);
+  }
+  try {
+    return def.parse(responses, ctx);
+  } catch {
+    return { ...base(def, ctx), status: "error", message: "error.unexpected_response" };
+  }
+}

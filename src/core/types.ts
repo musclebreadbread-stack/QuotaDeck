@@ -34,4 +34,7 @@ export interface Snapshot {
   /** manual / subscription billing info */
   nextBillingDate?: string;
   monthlyCost?: Money;
+  /** 429 / 5xx / network: the scheduler backs off and keeps showing the last good data */
+  transient?: boolean;
+  experimental?: boolean;
 }
