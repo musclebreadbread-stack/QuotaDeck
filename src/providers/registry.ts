@@ -26,6 +26,8 @@ export interface ProviderDef {
   minIntervalSec: number;
   defaultAuth: AuthSourceTs;
   experimental?: boolean;
+  /** Balance-only APIs: the app derives spend from balance history (estimated). */
+  estimateSpendFromBalance?: boolean;
   /** Provider-specific locale keys for missing / expired credentials. */
   messages?: { noCredentials?: string; expired?: string };
   /** Requests to send; empty for manual providers. */
@@ -91,6 +93,10 @@ export async function fetchAccount(
     for (const r of reqs) {
       const out = await authFetch({ ...r, source: account.auth });
       const err = outcomeError(def, ctx, out);
+      if (err && r.optional) {
+        responses.push({ status: out.ok ? out.res.status : 0, body: "" });
+        continue;
+      }
       if (err) return err;
       if (out.ok) responses.push(out.res);
     }

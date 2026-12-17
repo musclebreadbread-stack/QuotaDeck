@@ -16,6 +16,8 @@ export interface AuthFetchRequestTs {
   url: string;
   headers?: [string, string][];
   body?: string;
+  /** TS-only: a failure is recorded as {status, body:""} instead of failing the snapshot */
+  optional?: boolean;
 }
 
 export interface AuthFetchResponseTs {
