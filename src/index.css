@@ -111,3 +111,29 @@ a { color: var(--calm); }
 .muted { color: var(--muted); }
 .note { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
 .panel svg { display: block; max-height: 150px; margin: 0 auto; }
+
+/* Transparent window: the page background carries the opacity setting */
+html { background: transparent; }
+
+/* Settings dialog */
+.dialog-backdrop { position: fixed; inset: 0; background: rgb(0 0 0 / .45); display: grid; place-items: center; z-index: 10; }
+.dialog { background: var(--ink); border: 1px solid var(--rule); border-radius: 12px; width: min(640px, 96vw); max-height: 92vh; overflow: auto; padding: 12px 16px; box-sizing: border-box; }
+.dialog-head { display: flex; align-items: center; justify-content: space-between; }
+.dialog-head h2 { margin: 0; font-size: 16px; }
+.tabs { display: flex; gap: 4px; margin: 10px 0; flex-wrap: wrap; }
+.tabs [role="tab"] { border: none; border-bottom: 2px solid transparent; border-radius: 0; color: var(--muted); }
+.tabs [aria-selected="true"] { color: var(--text); border-bottom-color: var(--calm); }
+.tab-body { display: flex; flex-direction: column; gap: 10px; }
+.field { display: grid; grid-template-columns: 11em 1fr; align-items: center; gap: 8px; }
+.field label { color: var(--muted); }
+.row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.toggle { display: flex; align-items: center; gap: 8px; }
+input, select, textarea { background: var(--panel); color: var(--text); border: 1px solid var(--rule); border-radius: 6px; padding: 4px 6px; font: inherit; }
+textarea { width: 100%; box-sizing: border-box; font-family: ui-monospace, Consolas, monospace; }
+.acct { border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 8px; }
+.sub { border: 1px dashed var(--rule); border-radius: 8px; display: flex; flex-direction: column; gap: 6px; }
+.sub legend { color: var(--muted); padding: 0 4px; }
+.add .field { grid-template-columns: auto 1fr; }
+.error-text { color: var(--crit); margin: 0; }
+.danger { border-color: color-mix(in srgb, var(--crit) 50%, transparent); color: var(--crit); }
+@media (max-width: 480px) { .field { grid-template-columns: 1fr; } }

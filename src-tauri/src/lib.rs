@@ -46,6 +46,7 @@ pub fn run() {
             secrets::secret_has,
             idle::idle_seconds,
             logscan::scan_logs,
+            tray::set_tray_tooltip,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

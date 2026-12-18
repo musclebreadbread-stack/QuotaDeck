@@ -11,6 +11,7 @@ import { registerAll } from "../providers";
 import { accountsFromDetection } from "./accounts";
 import { demoData, demoUsage } from "./demo";
 import { syncUsage } from "./usageSync";
+import { applyWindowSettings, checkBilling, onSnapshotAlerts, updateTray } from "./effects";
 import { useApp } from "./store";
 import { setupI18n } from "../i18n";
 import type { Snapshot } from "../core/types";
@@ -77,7 +78,11 @@ export function restartScheduler(settings: Settings) {
       }
     },
   });
-  scheduler.onSnapshot((s) => useApp.getState().upsert(s));
+  scheduler.onSnapshot((s) => {
+    onSnapshotAlerts(useApp.getState().snapshots[s.accountId], s);
+    useApp.getState().upsert(s);
+    updateTray();
+  });
   scheduler.start(settings.accounts, settings.refreshSec);
 }
 
@@ -88,6 +93,9 @@ export async function updateSettings(next: Settings) {
   useApp.getState().setSettings(next);
   setupI18n(next.language);
   await saveSettings(next).catch((e) => console.warn("settings not saved", e));
+  void applyWindowSettings(next, prev);
+  updateTray();
+  if (prev.demo !== next.demo) location.reload();
   if (prev.refreshSec !== next.refreshSec || JSON.stringify(prev.accounts) !== JSON.stringify(next.accounts)) restartScheduler(next);
   if (JSON.stringify(prev.fx) !== JSON.stringify(next.fx)) void refreshFx(next);
 }
@@ -124,7 +132,10 @@ export async function boot() {
     setInterval(sync, 10 * 60_000);
   }
   void refreshFx(settings);
+  void applyWindowSettings(settings);
   setInterval(() => void refreshFx(useApp.getState().settings), 6 * 3600_000);
+  setTimeout(checkBilling, 30_000);
+  setInterval(checkBilling, 3600_000);
   await listen("tray://refresh", () => void refreshNow());
   await listen("tray://settings", () => useApp.getState().setSettingsOpen(true));
   app.setReady(true);

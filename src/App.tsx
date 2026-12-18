@@ -14,6 +14,11 @@ import { TokenBars } from "./ui/panels/TokenBars";
 import { ModelCostTable } from "./ui/panels/ModelCostTable";
 import { LimitTrend } from "./ui/panels/LimitTrend";
 import type { ViewProps } from "./ui/model";
+import { SettingsDialog, type SettingsDeps } from "./ui/settings/SettingsDialog";
+import { secretDelete, secretHas, secretSet } from "./core/bridge";
+import { checkUpdate, diagnostics, setAutostart } from "./app/effects";
+
+const APP_VERSION = "0.1.0";
 
 setupI18n(useApp.getState().settings.language);
 
@@ -28,7 +33,16 @@ function useNow(ms = 30_000) {
 
 function App() {
   const { t } = useTranslation();
-  const { settings, snapshots, fx, ready, usage, setSettingsOpen } = useApp();
+  const { settings, snapshots, fx, ready, usage, settingsOpen, setSettingsOpen } = useApp();
+  const deps: SettingsDeps = useMemo(() => ({
+    secretHas: (k) => secretHas(k).catch(() => false),
+    secretSet: (k, v) => secretSet(k, v),
+    secretDelete: (k) => secretDelete(k),
+    copyText: (text) => navigator.clipboard.writeText(text),
+    diagnostics: () => diagnostics(APP_VERSION),
+    setAutostart,
+    checkUpdate: () => checkUpdate(APP_VERSION),
+  }), []);
   const tier = useLayoutTier();
   const now = useNow();
 
@@ -39,7 +53,8 @@ function App() {
   useEffect(() => {
     document.documentElement.style.fontSize = `${(14 * settings.display.fontScale) / 100}px`;
     document.documentElement.dataset.theme = settings.display.theme;
-    document.body.style.opacity = String(settings.display.opacity / 100);
+    // Only the background fades; text and gauges stay fully opaque for legibility.
+    document.body.style.background = `color-mix(in srgb, var(--ink) ${settings.display.opacity}%, transparent)`;
   }, [settings.display]);
 
   const cards = useMemo(
@@ -90,6 +105,9 @@ function App() {
           <ModelCostTable rows={usage.costs} />
           <LimitTrend series={usage.trend} />
         </>} />
+      )}
+      {settingsOpen && (
+        <SettingsDialog settings={settings} onChange={(s) => void updateSettings(s)} onClose={() => setSettingsOpen(false)} deps={deps} />
       )}
     </main>
   );
