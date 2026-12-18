@@ -121,3 +121,27 @@ fn refresh_cache_is_used_until_one_minute_before_expiry() {
     assert_eq!(c.get(NOW).as_deref(), Some("T"));
     assert!(c.get(NOW + 61_000).is_none());
 }
+
+#[test]
+fn gemini_client_is_read_from_the_installed_cli_bundle() {
+    use super::gemini_refresh::{extract_client, find_client_in};
+    let js = r#"f({clientId:OAUTH_CLIENT_ID});var OAUTH_CLIENT_ID = "test-id.apps.googleusercontent.com";var OAUTH_CLIENT_SECRET = "test-secret";"#;
+    assert_eq!(extract_client(js), Some(("test-id.apps.googleusercontent.com".into(), "test-secret".into())));
+    assert_eq!(extract_client("var OAUTH_CLIENT_ID = 'only-id';"), None);
+
+    let dir = std::env::temp_dir().join(format!("qd-gemini-{}", std::process::id()));
+    std::fs::create_dir_all(dir.join("bundle")).unwrap();
+    std::fs::write(dir.join("bundle").join("chunk-A.js"), "console.log(1)").unwrap();
+    std::fs::write(dir.join("bundle").join("chunk-B.js"), js).unwrap();
+    assert_eq!(find_client_in(&dir).map(|c| c.1), Some("test-secret".to_string()));
+    assert_eq!(find_client_in(&dir.join("missing")), None);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+#[ignore = "needs Gemini CLI installed; run with --ignored on a dev machine"]
+fn gemini_client_found_in_local_install() {
+    let dir = std::path::PathBuf::from(std::env::var("APPDATA").unwrap()).join("npm/node_modules/@google/gemini-cli");
+    let c = super::gemini_refresh::find_client_in(&dir).expect("client not found");
+    assert!(c.0.ends_with(".apps.googleusercontent.com") && !c.1.is_empty());
+}
