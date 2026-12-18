@@ -2,11 +2,11 @@
 
 [![Release](https://img.shields.io/github/v/release/musclebreadbread-stack/QuotaDeck)](https://github.com/musclebreadbread-stack/QuotaDeck/releases/latest) [![Downloads](https://img.shields.io/github/downloads/musclebreadbread-stack/QuotaDeck/total)](https://github.com/musclebreadbread-stack/QuotaDeck/releases) [![CI](https://github.com/musclebreadbread-stack/QuotaDeck/actions/workflows/ci.yml/badge.svg)](https://github.com/musclebreadbread-stack/QuotaDeck/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
+[English](README.md) | **한국어** | [日本語](README.ja.md) | [简体中文](README.zh-CN.md)
+
 **여러 AI 요금제의 사용량과 비용을 한 화면에서 확인하는 데스크톱 앱**
 
 AI 도구를 여러 개 구독하고 있다면, 오늘 어떤 도구를 더 쓸 수 있는지, 이번 달 비용이 얼마인지 매번 각 사이트에 들어가 확인해야 합니다. QuotaDeck은 구독 한도, 종량제 잔액, 내 PC에 남은 토큰 사용 기록을 한 창에 모아 보여줍니다.
-
-[English README](README.md)
 
 ![QuotaDeck 큰 화면](docs/screenshots/l-ko.png)
 
@@ -62,7 +62,7 @@ Claude Code, Codex, Gemini CLI가 PC에 남기는 세션 로그를 읽어 일별
 
 ## 직접 빌드
 
-Node 20 이상, pnpm 9 이상, Rust(stable)와 운영체제별 [Tauri 준비 사항](https://tauri.app/start/prerequisites/)이 필요합니다.
+Node 20 이상, pnpm(버전은 `package.json`의 `packageManager` 참고), Rust(stable)와 운영체제별 [Tauri 준비 사항](https://tauri.app/start/prerequisites/)이 필요합니다.
 
 ```bash
 pnpm install
