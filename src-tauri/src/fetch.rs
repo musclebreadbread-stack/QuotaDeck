@@ -30,6 +30,7 @@ pub async fn auth_fetch(req: AuthFetchRequest) -> Result<AuthFetchResponse, Fetc
             token: Some(auth::gemini_refresh::token(auth::now_ms()).await?),
             ..Default::default()
         },
+        AuthSource::AppOauth { provider, account } => crate::oauth::token(provider, account, auth::now_ms()).await?,
         other => auth::resolve(other, auth::now_ms())?,
     };
     let headers = auth::resolve_headers(&req.headers, &auth)?;

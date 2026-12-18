@@ -3,6 +3,8 @@ mod fetch;
 mod idle;
 mod logscan;
 mod oauth;
+#[cfg(test)]
+mod oauth_tests;
 mod secrets;
 mod tray;
 
@@ -47,6 +49,10 @@ pub fn run() {
             idle::idle_seconds,
             logscan::scan_logs,
             tray::set_tray_tooltip,
+            oauth::oauth_begin,
+            oauth::oauth_complete,
+            oauth::oauth_signout,
+            oauth::oauth_has,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

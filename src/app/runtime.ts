@@ -11,6 +11,7 @@ import { registerAll } from "../providers";
 import { accountsFromDetection } from "./accounts";
 import { demoData, demoUsage } from "./demo";
 import { syncUsage } from "./usageSync";
+import { authCandidates } from "./authMode";
 import { applyWindowSettings, checkBilling, onSnapshotAlerts, updateTray } from "./effects";
 import { useApp } from "./store";
 import { setupI18n } from "../i18n";
@@ -46,7 +47,14 @@ async function withEstimatedSpend(a: AccountConfig, s: Snapshot): Promise<Snapsh
 async function fetchOne(a: AccountConfig): Promise<Snapshot> {
   const def = getProvider(a.providerId);
   if (!def) return { providerId: a.providerId, accountId: a.id, status: "unsupported", fetchedAt: new Date().toISOString() };
-  const raw = await fetchAccount(def, a, authFetch);
+  // auto mode: the app session first; on "no credentials" fall back to the CLI login
+  let raw: Snapshot | undefined;
+  for (const auth of authCandidates(a)) {
+    raw = await fetchAccount(def, { ...a, auth }, authFetch);
+    const missing = raw.status === "auth_required" && auth.type === "app_oauth";
+    if (!missing) break;
+  }
+  if (!raw) return { providerId: a.providerId, accountId: a.id, status: "error", fetchedAt: new Date().toISOString() };
   const s = await withEstimatedSpend(a, raw);
   await db?.saveSnapshot(s).catch(() => undefined);
   return s;

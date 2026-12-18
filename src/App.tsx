@@ -17,6 +17,9 @@ import type { ViewProps } from "./ui/model";
 import { SettingsDialog, type SettingsDeps } from "./ui/settings/SettingsDialog";
 import { secretDelete, secretHas, secretSet } from "./core/bridge";
 import { checkUpdate, diagnostics, setAutostart } from "./app/effects";
+import { AppLoginDialog, type LoginDeps } from "./ui/settings/AppLoginDialog";
+import { supportsAppLogin } from "./app/authMode";
+import { invoke } from "@tauri-apps/api/core";
 
 const APP_VERSION = "0.1.0";
 
@@ -33,7 +36,12 @@ function useNow(ms = 30_000) {
 
 function App() {
   const { t } = useTranslation();
-  const { settings, snapshots, fx, ready, usage, settingsOpen, setSettingsOpen } = useApp();
+  const { settings, snapshots, fx, ready, usage, settingsOpen, setSettingsOpen, loginFor, setLoginFor } = useApp();
+  const loginDeps: LoginDeps = useMemo(() => ({
+    begin: (provider) => invoke("oauth_begin", { provider }),
+    complete: (flowId, pasted, account) => invoke("oauth_complete", { flowId, pasted, account }),
+    openUrl: async (url) => { const { openUrl } = await import("@tauri-apps/plugin-opener"); await openUrl(url); },
+  }), []);
   const deps: SettingsDeps = useMemo(() => ({
     secretHas: (k) => secretHas(k).catch(() => false),
     secretSet: (k, v) => secretSet(k, v),
@@ -76,6 +84,10 @@ function App() {
   const onAction: ViewProps["onAction"] = (a, id) => {
     if (a === "refresh") void refreshNow(id);
     else if (a === "hide" && id) void updateSettings({ ...settings, hiddenAccounts: [...settings.hiddenAccounts, id] });
+    else if (a === "loginApp" && id) {
+      const acct = settings.accounts.find((x) => x.id === id);
+      if (acct && supportsAppLogin(acct.providerId)) setLoginFor({ provider: acct.providerId as "claude" | "codex", accountId: id });
+    }
     else setSettingsOpen(true);
   };
   const props: ViewProps = {
@@ -105,6 +117,10 @@ function App() {
           <ModelCostTable rows={usage.costs} />
           <LimitTrend series={usage.trend} />
         </>} />
+      )}
+      {loginFor && (
+        <AppLoginDialog provider={loginFor.provider} accountId={loginFor.accountId} deps={loginDeps}
+          onDone={() => { setLoginFor(null); void refreshNow(loginFor.accountId); }} onClose={() => setLoginFor(null)} />
       )}
       {settingsOpen && (
         <SettingsDialog settings={settings} onChange={(s) => void updateSettings(s)} onClose={() => setSettingsOpen(false)} deps={deps} />

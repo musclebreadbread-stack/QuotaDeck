@@ -105,6 +105,16 @@
     "updateAvailable": "Version {{v}} is available",
     "demo": "Demo mode (sample data)"
   },
+  "login": {
+    "title": "Sign in from the app",
+    "intro": "QuotaDeck creates its own sign-in session. Your CLI login is not affected, and tokens are stored only in the OS credential store.",
+    "open": "Open the sign-in page",
+    "hintClaude": "After you approve, Anthropic shows a code. Copy all of it, including the #, and paste it here.",
+    "hintCodex": "After signing in, the browser goes to a 127.0.0.1:1455 page that doesn't load. That's expected: copy the full address from the address bar and paste it here.",
+    "paste": "Paste the code or address",
+    "finish": "Finish sign-in",
+    "failed": "Sign-in failed. Start again"
+  },
   "notify": {
     "threshold": "{{name}} {{window}} at {{pct}}%",
     "reset": "{{name}} {{window}} limit has reset",

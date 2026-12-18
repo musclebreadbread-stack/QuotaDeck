@@ -13,6 +13,8 @@ export interface UsagePanels {
 }
 
 interface AppState {
+  loginFor: { provider: "claude" | "codex"; accountId: string } | null;
+  setLoginFor(v: AppState["loginFor"]): void;
   usage: UsagePanels;
   setUsage(u: UsagePanels): void;
   ready: boolean;
@@ -28,6 +30,8 @@ interface AppState {
 }
 
 export const useApp = create<AppState>((set) => ({
+  loginFor: null,
+  setLoginFor: (loginFor) => set({ loginFor }),
   usage: { days: [], costs: [], trend: [] },
   setUsage: (usage) => set({ usage }),
   ready: false,
