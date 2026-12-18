@@ -18,9 +18,13 @@ export function AppLoginDialog({ provider, accountId, deps, onDone, onClose }: {
   const [busy, setBusy] = useState(false);
   const start = async () => {
     setError("");
-    const b = await deps.begin(provider);
-    setFlow(b.flow_id);
-    await deps.openUrl(b.authorize_url);
+    try {
+      const b = await deps.begin(provider);
+      setFlow(b.flow_id);
+      await deps.openUrl(b.authorize_url);
+    } catch (e) {
+      setError(String(e));
+    }
   };
   const finish = async () => {
     if (!flow) return;

@@ -32,3 +32,14 @@ test("a failed exchange shows the reason and lets the user start over", async ()
   fireEvent.click(screen.getByRole("button", { name: "로그인 완료" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("state mismatch");
 });
+
+test("if the sign-in page can't be opened, the reason is shown instead of nothing happening", async () => {
+  const deps: LoginDeps = {
+    begin: async () => { throw "no app login for gemini"; },
+    complete: async () => undefined,
+    openUrl: async () => undefined,
+  };
+  render(<AppLoginDialog provider="claude" accountId="claude-1" deps={deps} onDone={() => undefined} onClose={() => undefined} />);
+  fireEvent.click(screen.getByRole("button", { name: "로그인 페이지 열기" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("no app login for gemini");
+});

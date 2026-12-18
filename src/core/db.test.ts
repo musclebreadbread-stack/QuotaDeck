@@ -55,3 +55,19 @@ test("non-ok snapshots are not persisted", async () => {
   await db.saveSnapshot({ providerId: "c", accountId: "a", status: "error", fetchedAt: daysAgo(0) });
   expect((await drv.select("SELECT * FROM limit_snapshots")).length).toBe(0);
 });
+
+test("lastWindows returns each account's most recent value per window, for alert baselines after a restart", async () => {
+  const drv = await memoryDriver();
+  const db = createDb(drv);
+  await db.migrate();
+  const s = (acct: string, fetchedAt: string, pct: number): Snapshot => ({
+    providerId: "claude", accountId: acct, status: "ok", fetchedAt,
+    windows: [{ id: "five_hour", label: "x", usedPct: pct }, { id: "seven_day", label: "x", usedPct: pct / 2 }],
+  });
+  await db.saveSnapshot(s("a", daysAgo(2), 90));
+  await db.saveSnapshot(s("a", daysAgo(1), 85));
+  await db.saveSnapshot(s("b", daysAgo(3), 10));
+  const last = await db.lastWindows();
+  expect(last.a.sort((x, y) => x.id.localeCompare(y.id))).toEqual([{ id: "five_hour", usedPct: 85 }, { id: "seven_day", usedPct: 42.5 }]);
+  expect(last.b).toHaveLength(2);
+});

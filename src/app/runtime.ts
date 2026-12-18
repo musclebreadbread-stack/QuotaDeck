@@ -12,6 +12,7 @@ import { accountsFromDetection } from "./accounts";
 import { demoData, demoUsage } from "./demo";
 import { syncUsage } from "./usageSync";
 import { authCandidates } from "./authMode";
+import { baselineFor, type LastWindows } from "./baseline";
 import { applyWindowSettings, checkBilling, onSnapshotAlerts, updateTray } from "./effects";
 import { useApp } from "./store";
 import { setupI18n } from "../i18n";
@@ -19,6 +20,8 @@ import type { Snapshot } from "../core/types";
 
 let scheduler: Scheduler | undefined;
 let db: Db | undefined;
+/** Last stored window usage, read once at launch before any new snapshot is saved. */
+let baseline: LastWindows = {};
 
 async function openDb(): Promise<Db> {
   const { default: Database } = await import("@tauri-apps/plugin-sql");
@@ -87,7 +90,7 @@ export function restartScheduler(settings: Settings) {
     },
   });
   scheduler.onSnapshot((s) => {
-    onSnapshotAlerts(useApp.getState().snapshots[s.accountId], s);
+    onSnapshotAlerts(useApp.getState().snapshots[s.accountId] ?? baselineFor(s.accountId, baseline), s);
     useApp.getState().upsert(s);
     updateTray();
   });
@@ -139,6 +142,7 @@ export async function boot() {
   }
   app.setSettings(settings);
   db = await openDb().catch(() => undefined);
+  baseline = (await db?.lastWindows().catch(() => ({}))) ?? {};
   restartScheduler(settings);
   if (db) {
     const d = db;

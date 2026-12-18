@@ -47,6 +47,16 @@ export function createDb(drv: SqlDriver) {
         [accountId, sinceIso],
       );
     },
+    /** Latest used_pct per (account, window): the alert baseline after a restart. */
+    async lastWindows(): Promise<Record<string, { id: string; usedPct: number }[]>> {
+      const rows = await drv.select<{ account_id: string; window_id: string; used_pct: number }>(
+        `SELECT l.account_id, l.window_id, l.used_pct FROM limit_snapshots l
+         WHERE l.ts = (SELECT MAX(ts) FROM limit_snapshots m WHERE m.account_id = l.account_id AND m.window_id = l.window_id)`,
+      );
+      const out: Record<string, { id: string; usedPct: number }[]> = {};
+      for (const r of rows) (out[r.account_id] ??= []).push({ id: r.window_id, usedPct: r.used_pct });
+      return out;
+    },
     async limitHistory(accountId: string, sinceIso: string) {
       return drv.select<{ ts: string; window_id: string; used_pct: number }>(
         "SELECT ts, window_id, used_pct FROM limit_snapshots WHERE account_id = $1 AND ts >= $2 ORDER BY ts",
