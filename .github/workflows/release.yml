@@ -62,7 +62,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PATHS: ${{ steps.tauri.outputs.artifactPaths }}
         run: |
-          echo "$PATHS" | jq -r '.[]' | while read -r f; do
+          echo "$PATHS" | jq -r '.[]' | tr -d '\r' | while read -r f; do
+            # Windows runners report C:\... paths; bash needs /c/...
+            if command -v cygpath >/dev/null; then f=$(cygpath -u "$f"); fi
             [ -f "$f" ] || continue
             name=$(basename "$f")
             (cd "$(dirname "$f")" && (sha256sum "$name" 2>/dev/null || shasum -a 256 "$name")) > "$f.sha256"
