@@ -37,3 +37,26 @@ export function demoData(now: Date): { accounts: AccountConfig[]; snapshots: Rec
   };
   return { accounts, snapshots };
 }
+
+/** Synthetic L-view panels for demo mode. */
+export function demoUsage(now: Date) {
+  const day = (i: number) => {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  };
+  const shape = [0.4, 0.7, 0.55, 1, 0.3, 0.85, 0.6];
+  const days = shape.map((k, i) => ({ day: day(6 - i), claude: Math.round(k * 9e6), codex: Math.round((1 - k / 2) * 3e6), gemini: 0 }));
+  const costs = [
+    { model: "claude-opus-5-5", tokens: 41_200_000, costUsd: 38.4 },
+    { model: "claude-sonnet-5-5", tokens: 18_900_000, costUsd: 9.1 },
+    { model: "gpt-6.1-sol", tokens: 12_300_000, costUsd: 6.7 },
+    { model: "claude-fable-5-2", tokens: 900_000, costUsd: null },
+  ];
+  const t0 = now.getTime() - 24 * 3600_000;
+  const pts = (f: (x: number) => number) => Array.from({ length: 25 }, (_, h) => ({ t: t0 + h * 3600_000, v: Math.max(0, Math.min(100, f(h))) }));
+  const trend = [
+    { label: "Claude 5시간", points: pts((h) => ((h * 13) % 60) + (h > 18 ? 25 : 5)) },
+    { label: "Codex 주간", points: pts((h) => 85 + h * 0.5) },
+  ];
+  return { days, costs, trend };
+}

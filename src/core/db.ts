@@ -17,7 +17,7 @@ const MIGRATIONS = [
   `CREATE TABLE IF NOT EXISTS usage_events (msg_id TEXT PRIMARY KEY, tool TEXT NOT NULL, model TEXT NOT NULL, day TEXT NOT NULL,
      input INTEGER NOT NULL, output INTEGER NOT NULL, cache_read INTEGER NOT NULL, cache_write INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS idx_events_day ON usage_events(day)`,
-  `CREATE TABLE IF NOT EXISTS log_offsets (path TEXT PRIMARY KEY, offset INTEGER NOT NULL, size INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS log_offsets (path TEXT PRIMARY KEY, offset INTEGER NOT NULL, size INTEGER NOT NULL, model TEXT)`,
 ];
 
 export function createDb(drv: SqlDriver) {

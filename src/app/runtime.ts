@@ -9,7 +9,8 @@ import { estimateSpend } from "../usage/balanceDelta";
 import { fetchAccount, getProvider, type AccountConfig } from "../providers/registry";
 import { registerAll } from "../providers";
 import { accountsFromDetection } from "./accounts";
-import { demoData } from "./demo";
+import { demoData, demoUsage } from "./demo";
+import { syncUsage } from "./usageSync";
 import { useApp } from "./store";
 import { setupI18n } from "../i18n";
 import type { Snapshot } from "../core/types";
@@ -104,6 +105,7 @@ export async function boot() {
     app.setSettings({ ...settings, accounts: d.accounts });
     Object.values(d.snapshots).forEach(app.upsert);
     app.setFx({ USD: 1, KRW: 1400, CNY: 7.1 });
+    app.setUsage(demoUsage(new Date()));
     app.setReady(true);
     return;
   }
@@ -115,6 +117,12 @@ export async function boot() {
   app.setSettings(settings);
   db = await openDb().catch(() => undefined);
   restartScheduler(settings);
+  if (db) {
+    const d = db;
+    const sync = () => syncUsage(d).catch((e) => console.warn("usage sync failed", e));
+    setTimeout(sync, 3_000);
+    setInterval(sync, 10 * 60_000);
+  }
   void refreshFx(settings);
   setInterval(() => void refreshFx(useApp.getState().settings), 6 * 3600_000);
   await listen("tray://refresh", () => void refreshNow());

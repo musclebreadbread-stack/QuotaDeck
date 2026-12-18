@@ -29,6 +29,17 @@
   "money": { "balance": "Balance", "today": "Today", "week": "This week", "month": "This month", "of": "of {{v}}" },
   "manual": { "next": "Bills {{date}}", "monthly": "{{v}} / month", "open": "Open usage page", "noPlan": "No plan details" },
   "actions": { "refresh": "Refresh now", "settings": "Settings", "loginApp": "Sign in from the app", "openSettings": "Open settings", "hide": "Hide" },
+  "panel": {
+    "tokens": "Tokens, last 7 days",
+    "costs": "API-equivalent cost by model (30 days)",
+    "noPrice": "No price",
+    "estimateNote": "Subscriptions aren't billed per token. These are estimates at API prices, for comparison.",
+    "trend": "Limit usage, last 24 hours",
+    "noData": "No history yet",
+    "model": "Model",
+    "tokensCol": "Tokens",
+    "costCol": "Cost"
+  },
   "empty": { "title": "No services connected", "body": "No Claude Code or Codex login was found, or no service has been added yet.", "action": "Add a service" },
   "error": {
     "unexpected_response": "The service changed its response format. QuotaDeck may need an update.",

@@ -29,6 +29,17 @@
   "money": { "balance": "잔액", "today": "오늘", "week": "이번 주", "month": "이번 달", "of": "/ {{v}}" },
   "manual": { "next": "결제일 {{date}}", "monthly": "월 {{v}}", "open": "사용량 페이지 열기", "noPlan": "요금제 정보 없음" },
   "actions": { "refresh": "지금 갱신", "settings": "설정", "loginApp": "앱에서 로그인", "openSettings": "설정 열기", "hide": "숨기기" },
+  "panel": {
+    "tokens": "최근 7일 토큰",
+    "costs": "모델별 API 환산 비용 (30일)",
+    "noPrice": "단가 없음",
+    "estimateNote": "구독 요금제는 토큰당 과금되지 않습니다. API 요금으로 환산한 비교용 추정치입니다.",
+    "trend": "한도 사용 추이 (24시간)",
+    "noData": "기록이 아직 없습니다",
+    "model": "모델",
+    "tokensCol": "토큰",
+    "costCol": "비용"
+  },
   "empty": { "title": "연결된 서비스가 없습니다", "body": "Claude Code·Codex 로그인을 찾지 못했거나 아직 서비스를 추가하지 않았습니다.", "action": "서비스 추가" },
   "error": {
     "unexpected_response": "서비스 응답 형식이 바뀌었습니다. 앱 업데이트가 필요할 수 있습니다.",

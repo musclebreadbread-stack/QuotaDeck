@@ -3,8 +3,18 @@ import type { Snapshot } from "../core/types";
 import type { Settings } from "../core/settings";
 import { defaultSettings } from "../core/settings";
 import type { FxRates } from "../core/money";
+import type { DayTotal, ModelCost } from "../usage/tokens";
+import type { TrendSeries } from "../ui/panels/LimitTrend";
+
+export interface UsagePanels {
+  days: DayTotal[];
+  costs: ModelCost[];
+  trend: TrendSeries[];
+}
 
 interface AppState {
+  usage: UsagePanels;
+  setUsage(u: UsagePanels): void;
   ready: boolean;
   settings: Settings;
   snapshots: Record<string, Snapshot>;
@@ -18,6 +28,8 @@ interface AppState {
 }
 
 export const useApp = create<AppState>((set) => ({
+  usage: { days: [], costs: [], trend: [] },
+  setUsage: (usage) => set({ usage }),
   ready: false,
   settings: defaultSettings(typeof navigator === "undefined" ? "en" : navigator.language),
   snapshots: {},

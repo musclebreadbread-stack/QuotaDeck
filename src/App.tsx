@@ -10,6 +10,9 @@ import { SView } from "./ui/layout/SView";
 import { MView } from "./ui/layout/MView";
 import { LView } from "./ui/layout/LView";
 import { setupI18n } from "./i18n";
+import { TokenBars } from "./ui/panels/TokenBars";
+import { ModelCostTable } from "./ui/panels/ModelCostTable";
+import { LimitTrend } from "./ui/panels/LimitTrend";
 import type { ViewProps } from "./ui/model";
 
 setupI18n(useApp.getState().settings.language);
@@ -25,7 +28,7 @@ function useNow(ms = 30_000) {
 
 function App() {
   const { t } = useTranslation();
-  const { settings, snapshots, fx, ready, setSettingsOpen } = useApp();
+  const { settings, snapshots, fx, ready, usage, setSettingsOpen } = useApp();
   const tier = useLayoutTier();
   const now = useNow();
 
@@ -82,7 +85,11 @@ function App() {
       ) : tier === "M" ? (
         <MView {...props} />
       ) : (
-        <LView {...props} />
+        <LView {...props} panels={<>
+          <TokenBars days={usage.days} />
+          <ModelCostTable rows={usage.costs} />
+          <LimitTrend series={usage.trend} />
+        </>} />
       )}
     </main>
   );
