@@ -1,0 +1,25 @@
+name: Service request
+description: Ask for a new AI service or plan to be supported
+labels: [service-request]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Service and plan
+      placeholder: Cursor Pro, Perplexity Pro, Mistral API…
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: Where can usage be seen today?
+      description: A usage page, a documented API, a CLI that keeps a login file, or nothing (manual tracking only)
+    validations:
+      required: true
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Can you help?
+      options:
+        - label: I can test it with my account
+        - label: I'd like to write the connector (see CONTRIBUTING.md)

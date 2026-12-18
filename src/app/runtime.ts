@@ -3,7 +3,7 @@ import { listen } from "@tauri-apps/api/event";
 import { authFetch, detectSources } from "../core/bridge";
 import { createScheduler, type Scheduler } from "../core/scheduler";
 import { createDb, type Db, type SqlDriver } from "../core/db";
-import { loadSettings, saveSettings, type Settings } from "../core/settings";
+import { defaultSettings, loadSettings, saveSettings, type Settings } from "../core/settings";
 import { fetchFrankfurter, resolveFx, type FxCache } from "../core/fx";
 import { estimateSpend } from "../usage/balanceDelta";
 import { fetchAccount, getProvider, type AccountConfig } from "../providers/registry";
@@ -117,6 +117,13 @@ export async function boot() {
   let settings = inTauri ? await loadSettings().catch(() => app.settings) : app.settings;
   setupI18n(settings.language);
   if (demo || settings.demo) {
+    // ?lang=en|ko picks the demo language without touching saved settings (used for README screenshots)
+    const lang = new URLSearchParams(location.search).get("lang");
+    if (lang === "en" || lang === "ko") {
+      const { language, currency } = defaultSettings(lang);
+      settings = { ...settings, language, currency };
+      setupI18n(language);
+    }
     const d = demoData(new Date());
     app.setSettings({ ...settings, accounts: d.accounts });
     Object.values(d.snapshots).forEach(app.upsert);
