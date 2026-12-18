@@ -1,5 +1,7 @@
 # QuotaDeck
 
+[![Release](https://img.shields.io/github/v/release/musclebreadbread-stack/QuotaDeck)](https://github.com/musclebreadbread-stack/QuotaDeck/releases/latest) [![Downloads](https://img.shields.io/github/downloads/musclebreadbread-stack/QuotaDeck/total)](https://github.com/musclebreadbread-stack/QuotaDeck/releases) [![CI](https://github.com/musclebreadbread-stack/QuotaDeck/actions/workflows/ci.yml/badge.svg)](https://github.com/musclebreadbread-stack/QuotaDeck/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 **All of your AI plans in one window, so you can see how much you've used and what you're paying.**
 
 QuotaDeck is a small desktop app for people who pay for several AI tools at once. It puts your subscription limits, pay-as-you-go balances and local token usage side by side, so you know which tool you can still lean on today and what the month will cost before it ends.
@@ -89,3 +91,5 @@ QuotaDeck is an independent project. It is not made by or affiliated with Anthro
 ## License
 
 [MIT](LICENSE)
+
+If QuotaDeck saves you a trip through five usage pages, a ⭐ helps other people find it.
