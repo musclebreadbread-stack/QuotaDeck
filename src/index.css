@@ -137,3 +137,13 @@ textarea { width: 100%; box-sizing: border-box; font-family: ui-monospace, Conso
 .error-text { color: var(--crit); margin: 0; }
 .danger { border-color: color-mix(in srgb, var(--crit) 50%, transparent); color: var(--crit); }
 @media (max-width: 480px) { .field { grid-template-columns: 1fr; } }
+
+/* S tier fit: no horizontal scroll, the gauge yields space before the numbers do */
+body { overflow-x: hidden; }
+.app[data-tier="S"] { padding: 6px 10px; }
+.app[data-tier="S"] .toolbar { top: 4px; right: 6px; }
+.app[data-tier="S"] .s-list { margin-top: 26px; gap: 6px; }
+.s-row { grid-template-columns: minmax(4.5em, 6.5em) minmax(40px, 1fr) auto auto; min-width: 0; }
+.s-row .gauge { min-width: 0; }
+.s-row .win-reset { font-size: 12px; }
+@media (max-width: 360px) { .s-row .win-reset { display: none; } }
