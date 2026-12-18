@@ -1,0 +1,58 @@
+{
+  "app": { "title": "QuotaDeck" },
+  "spend": {
+    "thisMonth": "This month on AI",
+    "subs": "Subscriptions {{v}}",
+    "payg": "Pay-as-you-go {{v}}",
+    "partialEstimate": "Partly estimated",
+    "fxMissing": "No exchange rate"
+  },
+  "window": {
+    "five_hour": "5 hours",
+    "seven_day": "Weekly",
+    "weekly_model": "Weekly · {{arg}}",
+    "daily_model": "Daily · {{arg}}",
+    "month": "Monthly",
+    "included_monthly": "Included credits",
+    "session": "Session",
+    "weekly": "Weekly",
+    "other": "Other"
+  },
+  "status": {
+    "staleMin": "{{n}} min old",
+    "estimated": "Est.",
+    "experimental": "Experimental",
+    "reset": "Reset · waiting for refresh"
+  },
+  "time": { "in": "in {{t}}", "d": "{{n}}d", "h": "{{n}}h", "m": "{{n}}m", "dh": "{{d}}d {{h}}h", "hm": "{{h}}h {{m}}m" },
+  "pace": { "ahead": "Fast", "ok": "On pace", "behind": "Room left" },
+  "money": { "balance": "Balance", "today": "Today", "week": "This week", "month": "This month", "of": "of {{v}}" },
+  "manual": { "next": "Bills {{date}}", "monthly": "{{v}} / month", "open": "Open usage page", "noPlan": "No plan details" },
+  "actions": { "refresh": "Refresh now", "settings": "Settings", "loginApp": "Sign in from the app", "openSettings": "Open settings", "hide": "Hide" },
+  "empty": { "title": "No services connected", "body": "No Claude Code or Codex login was found, or no service has been added yet.", "action": "Add a service" },
+  "error": {
+    "unexpected_response": "The service changed its response format. QuotaDeck may need an update.",
+    "no_credentials": "No login found.",
+    "expired": "The login has expired.",
+    "unauthorized": "Authentication failed.",
+    "rate_limited": "Too many requests. Retrying shortly.",
+    "server": "The service had a server error. Retrying shortly.",
+    "network": "Can't reach the network.",
+    "http": "The service returned an error.",
+    "credentials_malformed": "Can't read the login file.",
+    "host_not_allowed": "Blocked a request to an address that isn't allowed.",
+    "claude_not_logged_in": "Claude Code isn't signed in. Run claude in a terminal to sign in.",
+    "claude_relogin": "Your Claude login expired. Run claude once, or sign in from the app.",
+    "codex_not_logged_in": "Codex CLI isn't signed in. Run codex login.",
+    "codex_relogin": "Your Codex login expired. Run codex once, or sign in from the app.",
+    "gemini_not_logged_in": "Gemini CLI isn't signed in.",
+    "gemini_relogin": "Your Gemini CLI login expired. Run gemini once.",
+    "gemini_unsupported_client": "Google no longer provides Gemini CLI quota for this account. Track the Gemini app with a manual card.",
+    "gemini_no_project": "No Gemini Code Assist project found.",
+    "gemini_forbidden": "Gemini refused the quota request (403).",
+    "api_key_missing": "Enter an API key.",
+    "api_key_invalid": "The API key was rejected.",
+    "opencode_go_not_logged_in": "No OpenCode Go key found.",
+    "opencode_go_not_subscribed": "This account has no OpenCode Go subscription."
+  }
+}

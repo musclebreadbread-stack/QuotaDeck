@@ -1,9 +1,89 @@
 import "./index.css";
+import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useApp } from "./app/store";
+import { boot, refreshNow, updateSettings } from "./app/runtime";
+import { buildCards, spendItems } from "./app/accounts";
+import { monthlyTotal } from "./core/money";
+import { useLayoutTier } from "./ui/layout/useLayoutTier";
+import { SView } from "./ui/layout/SView";
+import { MView } from "./ui/layout/MView";
+import { LView } from "./ui/layout/LView";
+import { setupI18n } from "./i18n";
+import type { ViewProps } from "./ui/model";
+
+setupI18n(useApp.getState().settings.language);
+
+function useNow(ms = 30_000) {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), ms);
+    return () => clearInterval(id);
+  }, [ms]);
+  return now;
+}
 
 function App() {
+  const { t } = useTranslation();
+  const { settings, snapshots, fx, ready, setSettingsOpen } = useApp();
+  const tier = useLayoutTier();
+  const now = useNow();
+
+  useEffect(() => {
+    boot().catch((e) => console.warn("boot failed", e));
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.style.fontSize = `${(14 * settings.display.fontScale) / 100}px`;
+    document.documentElement.dataset.theme = settings.display.theme;
+    document.body.style.opacity = String(settings.display.opacity / 100);
+  }, [settings.display]);
+
+  const cards = useMemo(
+    () => buildCards(settings.accounts, snapshots, settings.cardOrder, settings.hiddenAccounts, settings.language),
+    [settings, snapshots],
+  );
+  const { total, split } = useMemo(() => {
+    const items = spendItems(settings.accounts, snapshots);
+    const part = (k: "subscription" | "payg") => monthlyTotal(items.filter((i) => i.kind === k), settings.currency, fx).total;
+    return { total: monthlyTotal(items, settings.currency, fx), split: { subs: part("subscription"), payg: part("payg") } };
+  }, [settings, snapshots, fx]);
+
+  const onReorder = (from: string, to: string) => {
+    const ids = cards.map((c) => c.accountId);
+    const next = ids.filter((id) => id !== from);
+    next.splice(next.indexOf(to), 0, from);
+    void updateSettings({ ...settings, cardOrder: next });
+  };
+  const onAction: ViewProps["onAction"] = (a, id) => {
+    if (a === "refresh") void refreshNow(id);
+    else if (a === "hide" && id) void updateSettings({ ...settings, hiddenAccounts: [...settings.hiddenAccounts, id] });
+    else setSettingsOpen(true);
+  };
+  const props: ViewProps = {
+    cards, now, refreshSec: settings.refreshSec, thresholds: settings.alerts.thresholds, total, split, onAction, onReorder,
+  };
+
   return (
-    <main className="min-h-screen bg-neutral-950 p-3 text-[14px] text-neutral-100">
-      <h1 className="text-base font-semibold">QuotaDeck</h1>
+    <main className="app" data-tier={tier}>
+      <h1 className="sr-only">QuotaDeck</h1>
+      <nav className="toolbar" aria-label="QuotaDeck">
+        <button type="button" onClick={() => void refreshNow()} title={t("actions.refresh")} aria-label={t("actions.refresh")}>↻</button>
+        <button type="button" onClick={() => setSettingsOpen(true)} title={t("actions.settings")} aria-label={t("actions.settings")}>⚙</button>
+      </nav>
+      {ready && cards.length === 0 ? (
+        <section className="empty">
+          <h2>{t("empty.title")}</h2>
+          <p>{t("empty.body")}</p>
+          <button type="button" onClick={() => setSettingsOpen(true)}>{t("empty.action")}</button>
+        </section>
+      ) : tier === "S" ? (
+        <SView {...props} />
+      ) : tier === "M" ? (
+        <MView {...props} />
+      ) : (
+        <LView {...props} />
+      )}
     </main>
   );
 }

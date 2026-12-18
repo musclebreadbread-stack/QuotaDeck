@@ -1,0 +1,58 @@
+{
+  "app": { "title": "QuotaDeck" },
+  "spend": {
+    "thisMonth": "이번 달 AI 지출",
+    "subs": "구독 {{v}}",
+    "payg": "종량 {{v}}",
+    "partialEstimate": "일부 추정",
+    "fxMissing": "환율 없음"
+  },
+  "window": {
+    "five_hour": "5시간",
+    "seven_day": "주간",
+    "weekly_model": "주간 · {{arg}}",
+    "daily_model": "일간 · {{arg}}",
+    "month": "월간",
+    "included_monthly": "포함 크레딧",
+    "session": "세션",
+    "weekly": "주간",
+    "other": "기타"
+  },
+  "status": {
+    "staleMin": "{{n}}분 전 데이터",
+    "estimated": "추정",
+    "experimental": "실험적",
+    "reset": "리셋됨 · 갱신 대기"
+  },
+  "time": { "in": "{{t}} 후", "d": "{{n}}일", "h": "{{n}}시간", "m": "{{n}}분", "dh": "{{d}}일 {{h}}시간", "hm": "{{h}}시간 {{m}}분" },
+  "pace": { "ahead": "빠름", "ok": "적정", "behind": "여유" },
+  "money": { "balance": "잔액", "today": "오늘", "week": "이번 주", "month": "이번 달", "of": "/ {{v}}" },
+  "manual": { "next": "결제일 {{date}}", "monthly": "월 {{v}}", "open": "사용량 페이지 열기", "noPlan": "요금제 정보 없음" },
+  "actions": { "refresh": "지금 갱신", "settings": "설정", "loginApp": "앱에서 로그인", "openSettings": "설정 열기", "hide": "숨기기" },
+  "empty": { "title": "연결된 서비스가 없습니다", "body": "Claude Code·Codex 로그인을 찾지 못했거나 아직 서비스를 추가하지 않았습니다.", "action": "서비스 추가" },
+  "error": {
+    "unexpected_response": "서비스 응답 형식이 바뀌었습니다. 앱 업데이트가 필요할 수 있습니다.",
+    "no_credentials": "로그인 정보를 찾지 못했습니다.",
+    "expired": "로그인이 만료되었습니다.",
+    "unauthorized": "인증에 실패했습니다.",
+    "rate_limited": "요청이 많아 잠시 후 다시 시도합니다.",
+    "server": "서비스 서버 오류로 잠시 후 다시 시도합니다.",
+    "network": "네트워크에 연결할 수 없습니다.",
+    "http": "서비스가 오류를 돌려주었습니다.",
+    "credentials_malformed": "로그인 파일을 읽을 수 없습니다.",
+    "host_not_allowed": "허용되지 않은 주소로의 요청을 막았습니다.",
+    "claude_not_logged_in": "Claude Code에 로그인되어 있지 않습니다. 터미널에서 claude를 실행해 로그인하세요.",
+    "claude_relogin": "Claude 로그인이 만료되었습니다. claude를 한 번 실행하거나 앱에서 로그인하세요.",
+    "codex_not_logged_in": "Codex CLI에 로그인되어 있지 않습니다. codex login을 실행하세요.",
+    "codex_relogin": "Codex 로그인이 만료되었습니다. codex를 한 번 실행하거나 앱에서 로그인하세요.",
+    "gemini_not_logged_in": "Gemini CLI에 로그인되어 있지 않습니다.",
+    "gemini_relogin": "Gemini CLI 로그인이 만료되었습니다. gemini를 한 번 실행하세요.",
+    "gemini_unsupported_client": "Google이 이 계정의 Gemini CLI 쿼터를 더 이상 제공하지 않습니다. Gemini 앱은 수동 카드로 관리하세요.",
+    "gemini_no_project": "Gemini Code Assist 프로젝트가 없습니다.",
+    "gemini_forbidden": "Gemini 쿼터 조회가 거부되었습니다(403).",
+    "api_key_missing": "API 키를 입력하세요.",
+    "api_key_invalid": "API 키가 올바르지 않습니다.",
+    "opencode_go_not_logged_in": "OpenCode Go 키를 찾지 못했습니다.",
+    "opencode_go_not_subscribed": "OpenCode Go 구독이 없습니다."
+  }
+}
