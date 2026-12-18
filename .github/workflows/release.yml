@@ -44,6 +44,17 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
 
+      - id: notes
+        name: Release notes (multilingual, from .github/release-notes)
+        shell: bash
+        run: |
+          f=".github/release-notes/${{ github.ref_name }}.md"
+          {
+            echo 'body<<QD_NOTES_EOF'
+            if [ -f "$f" ]; then cat "$f"; else echo "See the README for what's supported. Checksums are in the .sha256 files."; fi
+            echo 'QD_NOTES_EOF'
+          } >> "$GITHUB_OUTPUT"
+
       - id: tauri
         uses: tauri-apps/tauri-action@v0
         env:
@@ -51,7 +62,7 @@ jobs:
         with:
           tagName: ${{ github.ref_name }}
           releaseName: QuotaDeck ${{ github.ref_name }}
-          releaseBody: See the README for what's supported. Checksums are in the .sha256 files.
+          releaseBody: ${{ steps.notes.outputs.body }}
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}
